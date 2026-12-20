@@ -99,6 +99,7 @@ export default function DashboardBody({ onNavigate, userName = "there", onSignOu
   const loading = documentsLoading || chatsLoading;
   const error = documentError?.message || chatError?.message || "";
   const readyCount = documents.filter((document) => String(document.status).toLowerCase() === "ready").length;
+  const readinessTotal = Number(documentTotal) || 0;
   const processingCount = documents.filter((document) => ["uploaded", "processing"].includes(String(document.status).toLowerCase())).length;
   const recentDocuments = [...documents]
     .sort((a, b) => (new Date(b.created_at || 0).getTime() || 0) - (new Date(a.created_at || 0).getTime() || 0))
@@ -132,7 +133,7 @@ export default function DashboardBody({ onNavigate, userName = "there", onSignOu
         </article>
         <article>
           <div className="dashboard-stat-top"><span>Ready to query</span><MessageSquareText size={18} /></div>
-          <strong>{readyCount}</strong>
+          <strong aria-label={`${readyCount} of ${readinessTotal} documents ready to query`}>{readyCount}<small> / {readinessTotal}</small></strong>
           <p>{processingCount ? `${processingCount} document${processingCount === 1 ? "" : "s"} processing or queued` : "Documents ready to query"}</p>
         </article>
         <article>

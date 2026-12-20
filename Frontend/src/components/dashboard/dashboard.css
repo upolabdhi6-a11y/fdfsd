@@ -1166,7 +1166,7 @@
   width: 100%;
   max-width: 380px;
   min-width: 0;
-  min-height: 300px;
+  min-height: 340px;
   padding: 16px 13px 12px;
   border: 1px solid var(--dashboard-line);
   border-radius: 16px;
@@ -1187,8 +1187,16 @@
 .workspace-library-state { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .workspace-library-state em { padding: 4px 7px; border-radius: 20px; background: #e7f8ed; color: #246547; font-size: 10px; font-style: normal; font-weight: 700; }
 .workspace-library-state em.processing { background: #fff3db; color: #8b641d; }
+.workspace-library-state em.failed { background: #fff0ed; color: #a33a3a; }
 .workspace-library-state small { color: #829086; font-size: 11px; }
-.workspace-library-summary { display: -webkit-box; min-height: 44px; overflow: hidden; margin: auto 0 8px; color: #718077; font-size: 12px; line-height: 1.5; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.workspace-library-summary-block { margin-top: 14px; }
+.workspace-library-summary-block h3,
+.workspace-library-keywords h3 { margin: 0 0 6px; color: #53675b; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.workspace-library-summary { display: -webkit-box; min-height: 42px; overflow: hidden; margin: 0; color: #718077; font-size: 12px; line-height: 1.5; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.workspace-library-keywords { margin-top: 12px; }
+.workspace-library-keywords > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.workspace-library-keywords span { max-width: 100%; overflow: hidden; padding: 5px 9px; border-radius: 999px; background: #eaf8ef; color: #246547; font-size: 10px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-library-keywords small { color: #829086; font-size: 11px; }
 .workspace-library-actions { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: auto; }
 .workspace-library-actions > button { min-width: 0; min-height: 38px; flex: 1; padding: 0 6px; font-size: 11px; }
 .workspace-library-more { position: absolute; top: 8px; right: 8px; flex: 0 0 auto; }
@@ -1285,7 +1293,7 @@
   .workspace-document-controls .workspace-upload-button { grid-column: 1 / -1; }
   .workspace-library-header { padding: 0 14px; }
   .workspace-library-header > div { align-items: flex-start; flex-direction: column; gap: 3px; }
-  .workspace-library-row { min-height: 260px; padding: 15px 13px 12px; }
+  .workspace-library-row { min-height: 340px; padding: 15px 13px 12px; }
   .workspace-library-main { width: 100%; align-items: flex-start; }
   .workspace-library-copy > strong { white-space: normal; }
   .workspace-library-actions { width: 100%; margin: auto 0 0; }
