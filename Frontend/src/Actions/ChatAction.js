@@ -8,17 +8,24 @@ export const listChatSessions = (page = 1, limit = 20) => {
 };
 
 export const createChatSession = async (title = "New conversation", documentIds = []) => {
+  const selectedDocumentIds = Array.isArray(documentIds)
+    ? [...new Set(documentIds.map((id) => String(id).trim()).filter(Boolean))]
+    : [];
+  if (!selectedDocumentIds.length) {
+    throw new Error("Select at least one ready file before creating a chat.");
+  }
+
   let response;
   try {
     response = await apiRequest("/api/chat/sessions", {
       method: "POST",
-      body: { title, document_ids: documentIds },
+      body: { title, document_ids: selectedDocumentIds },
     });
   } catch (error) {
     if (error?.status !== 404) throw error;
     response = await apiRequest("/api/chat/sessions/", {
       method: "POST",
-      body: { title, document_ids: documentIds },
+      body: { title, document_ids: selectedDocumentIds },
     });
   }
   const session = response?.session
