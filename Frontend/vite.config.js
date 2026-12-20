@@ -22,9 +22,6 @@ function spa404Fallback() {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const apiTarget = env.VITE_API_BASE_URL;
-  if (!apiTarget) {
-    throw new Error("VITE_API_BASE_URL must point to the Load Balancer.");
-  }
 
   return {
     plugins: [react(), tailwindcss(), spa404Fallback()],
@@ -32,9 +29,11 @@ export default defineConfig(({ mode }) => {
       port: 3000,
       strictPort: true,
       allowedHosts: ["sb-1ifa1teutwyq.vercel.run"],
-      proxy: {
-        "/api": { target: apiTarget, changeOrigin: true },
-      },
+      ...(apiTarget && {
+        proxy: {
+          "/api": { target: apiTarget, changeOrigin: true },
+        },
+      }),
     },
   };
 });
