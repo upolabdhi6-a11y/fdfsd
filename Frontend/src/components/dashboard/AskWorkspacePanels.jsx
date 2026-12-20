@@ -3,12 +3,14 @@ import {
   ArrowUp,
   Check,
   Copy,
+  File,
   FileText,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   RotateCw,
   Search,
+  Sparkles,
   ThumbsDown,
   ThumbsUp,
   Trash2,
@@ -199,6 +201,104 @@ export function ChatHistoryPanel({
         </div>
       )}
     </aside>
+  );
+}
+
+export function NewChatSetupPanel({
+  documents,
+  selectedDocumentIds,
+  search,
+  onSearchChange,
+  onToggleDocument,
+  onStartChat,
+  creating,
+  error,
+}) {
+  const filteredDocuments = documents.filter((document) => {
+    const searchText = `${document.title || ""} ${document.filename || ""} ${document.name || ""}`.toLowerCase();
+    return searchText.includes(search.trim().toLowerCase());
+  });
+
+  return (
+    <section className="workspace-panel workspace-new-chat-panel" aria-labelledby="workspace-new-chat-title">
+      <div className="workspace-new-chat-content">
+        <div className="workspace-new-chat-intro">
+          <span className="workspace-new-chat-kicker"><Sparkles size={14} /> ASK UPOLABDHI</span>
+          <h1 id="workspace-new-chat-title">Start with your files.</h1>
+          <p>Choose the sources you want to explore. Your new conversation will be grounded in the files you select.</p>
+        </div>
+
+        <div className="workspace-new-chat-picker-heading">
+          <div>
+            <strong>Select files to get started</strong>
+            <span>Only ready files can be added to a conversation.</span>
+          </div>
+          <span className="workspace-new-chat-count" aria-live="polite">
+            {selectedDocumentIds.length} selected
+          </span>
+        </div>
+
+        <label className="workspace-new-chat-search">
+          <Search size={18} aria-hidden="true" />
+          <span className="workspace-visually-hidden">Search ready files</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder="Search your files"
+          />
+        </label>
+
+        {error && <p className="workspace-new-chat-error" role="alert">{error}</p>}
+        <div className="workspace-new-chat-files" role="group" aria-label="Ready files">
+          {filteredDocuments.map((document) => {
+            const documentId = String(document.id ?? document.document_id ?? document._id);
+            const selected = selectedDocumentIds.includes(documentId);
+            const filename = document.filename || document.name || document.title || "Untitled file";
+            const extension = filename.includes(".") ? filename.split(".").pop().toUpperCase() : "FILE";
+
+            return (
+              <button
+                type="button"
+                className={`workspace-new-chat-file ${selected ? "selected" : ""}`}
+                key={documentId}
+                onClick={() => onToggleDocument(documentId)}
+                aria-pressed={selected}
+              >
+                <span className="workspace-new-chat-file-icon"><File size={19} aria-hidden="true" /></span>
+                <span className="workspace-new-chat-file-copy">
+                  <strong>{document.title || filename}</strong>
+                  <small>{extension} <span aria-hidden="true">·</span> Ready to use</small>
+                </span>
+                <span className="workspace-new-chat-file-check" aria-hidden="true">
+                  {selected ? <Check size={16} /> : <span />}
+                </span>
+              </button>
+            );
+          })}
+          {!filteredDocuments.length && (
+            <div className="workspace-new-chat-empty" role="status">
+              <span className="workspace-new-chat-empty-icon"><FileText size={20} /></span>
+              <strong>{search ? "No matching files" : "No ready files yet"}</strong>
+              <p>{search ? "Try another name or clear your search." : "Once your uploaded files are ready, they will appear here."}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="workspace-new-chat-footer">
+          <p>{selectedDocumentIds.length ? "Your selection will be attached to this chat." : "Select at least one file to continue."}</p>
+          <button
+            type="button"
+            className="workspace-new-chat-start"
+            onClick={onStartChat}
+            disabled={!selectedDocumentIds.length || creating}
+          >
+            {creating ? "Creating chat…" : "Create chat & continue"}
+            {!creating && <ArrowUp size={16} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 

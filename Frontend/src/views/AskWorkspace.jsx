@@ -16,7 +16,7 @@ import {
   listChatSessions,
   WORKSPACE_CHAT_SESSIONS_CACHE_KEY,
 } from "../Actions/ChatAction.js";
-import { ChatHistoryPanel, ConversationPanel, SourcesPanel } from "../components/dashboard/AskWorkspacePanels.jsx";
+import { ChatHistoryPanel, ConversationPanel, NewChatSetupPanel, SourcesPanel } from "../components/dashboard/AskWorkspacePanels.jsx";
 
 const getSessionId = (session) => {
   const value = session.chat_id ?? session.session_id ?? session.id ?? session._id;
@@ -86,8 +86,10 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
   const [actionError, setActionError] = useState("");
   const [sending, setSending] = useState(false);
   const [creatingChat, setCreatingChat] = useState(false);
+  const [newChatSetup, setNewChatSetup] = useState(false);
+  const [newChatDocumentIds, setNewChatDocumentIds] = useState([]);
+  const [newChatSearch, setNewChatSearch] = useState("");
   const [pendingMessage, setPendingMessage] = useState(null);
-  const [selectedDocumentId, setSelectedDocumentId] = useState("");
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(true);
   const [activeSourceIndex, setActiveSourceIndex] = useState(0);
@@ -266,7 +268,12 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
   }, [initialChatId, initialDocumentId]);
 
   useEffect(() => {
-    if (!chats.length) return;
+    if (!chatData || chats.length || initialChatId != null || initialDocumentId) return;
+    setNewChatSetup(true);
+  }, [chatData, chats.length, initialChatId, initialDocumentId]);
+
+  useEffect(() => {
+    if (newChatSetup || !chats.length) return;
     if (initialDocumentId && initialChatId == null) return;
     const requestedSession = initialChatId == null
       ? null
@@ -284,7 +291,7 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
       setActiveChat(String(getSessionId(firstSession)));
       if (!initialDocumentId) setContext(Array.isArray(firstSession.document_ids) ? firstSession.document_ids : []);
     }
-  }, [activeChat, chats, initialChatId, initialDocumentId]);
+  }, [activeChat, chats, initialChatId, initialDocumentId, newChatSetup]);
 
   useEffect(() => {
     if (messageError?.status !== 404 || !activeChat) return;
@@ -328,7 +335,11 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
   const sendMessage = async (event, messageOverride) => {
     event?.preventDefault?.();
     const value = (messageOverride ?? question).trim();
-    if (!value || sending) return;
+    if (newChatSetup || !value || sending) return;
+    if (!activeChat && !context.length) {
+      setActionError("Select at least one ready file before creating a chat.");
+      return;
+    }
 
     const userMessage = { role: "user", text: value, createdAt: new Date().toISOString() };
     let sessionId = activeChat;
@@ -418,12 +429,26 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
     }
   };
 
-  const newChat = async () => {
+  const newChat = () => {
     if (creatingChat) return;
+    setActionError("");
+    setNewChatSetup(true);
+    setNewChatDocumentIds([]);
+    setNewChatSearch("");
+    setActiveChat(null);
+    setContext([]);
+    setPendingMessage(null);
+    setSourceCitations(null);
+    setActiveSourceIndex(0);
+    setQuestion("");
+  };
+
+  const startNewChat = async () => {
+    if (creatingChat || !newChatDocumentIds.length) return;
     try {
       setActionError("");
       setCreatingChat(true);
-      const session = await createChatSession("New conversation", context);
+      const session = await createChatSession("New conversation", newChatDocumentIds);
       const sessionId = String(getSessionId(session) ?? "");
       if (!sessionId) throw new Error("The chat session could not be created.");
       await mutateSWR(
@@ -432,7 +457,10 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
         { revalidate: false },
       );
       await updateSessionCache(session, sessionId);
+      setContext(newChatDocumentIds);
       setActiveChat(sessionId);
+      setNewChatSetup(false);
+      setNewChatDocumentIds([]);
       setPendingMessage(null);
       setSourceCitations(null);
       setActiveSourceIndex(0);
@@ -466,6 +494,7 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
   };
 
   const selectChat = (chat) => {
+    setNewChatSetup(false);
     setPendingMessage(null);
     setSourceCitations(null);
     setActiveSourceIndex(0);
@@ -492,6 +521,14 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
     );
   };
 
+  const toggleNewChatDocument = (documentId) => {
+    const normalizedId = String(documentId);
+    setNewChatDocumentIds((current) => current.includes(normalizedId)
+      ? current.filter((id) => id !== normalizedId)
+      : [...current, normalizedId]);
+    setActionError("");
+  };
+
   useEffect(() => {
     if (!documentPickerOpen) return undefined;
     const handleKeyDown = (event) => {
@@ -503,7 +540,7 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
 
   return (
     <main className="workspace-page ask-workspace-page">
-      <section className={`workspace-ask-grid ${historyCollapsed ? "history-collapsed" : ""} ${sourcesOpen ? "" : "sources-hidden"}`}>
+      <section className={`workspace-ask-grid ${historyCollapsed ? "history-collapsed" : ""} ${sourcesOpen ? "" : "sources-hidden"} ${newChatSetup ? "new-chat-mode" : ""}`}>
         <ChatHistoryPanel
           chats={chats}
           activeChat={activeChat}
@@ -514,7 +551,19 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
           onSelectChat={selectChat}
           onRemoveChat={removeChat}
         />
-        <ConversationPanel
+        {newChatSetup ? (
+          <NewChatSetupPanel
+            documents={readyDocuments}
+            selectedDocumentIds={newChatDocumentIds}
+            search={newChatSearch}
+            onSearchChange={setNewChatSearch}
+            onToggleDocument={toggleNewChatDocument}
+            onStartChat={startNewChat}
+            creating={creatingChat}
+            error={error}
+          />
+        ) : (
+          <ConversationPanel
           title={chats.find((chat) => String(getSessionId(chat)) === String(activeChat))?.title || "New conversation"}
           contextCount={context.length}
           messages={messages}
@@ -535,9 +584,10 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
             setSourcesOpen(true);
           }}
           messagesEndRef={messagesEnd}
-        />
+          />
+        )}
         <aside className="workspace-right-sidebar">
-          {sourcesOpen && (
+          {!newChatSetup && sourcesOpen && (
             <SourcesPanel
               citations={displayedCitations}
               documents={documents}
