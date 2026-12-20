@@ -1,7 +1,3 @@
-const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim();
-
-if (!configuredUrl) {
-  throw new Error("VITE_API_BASE_URL must point to the Load Balancer.");
-}
+const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8001";
 
 export const API_BASE_URL = configuredUrl.replace(/\/+$/, "");
