@@ -1,0 +1,153 @@
+.upload-notification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(15 23 42 / 18%);
+  backdrop-filter: blur(6px);
+  animation: upload-notification-fade-in .2s ease-out;
+}
+
+.upload-notification-card {
+  position: relative;
+  width: min(430px, 100%);
+  overflow: hidden;
+  padding: 31px 30px 29px;
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 24px 70px rgb(15 23 42 / 22%), inset 0 1px rgb(255 255 255 / 80%);
+  text-align: center;
+  backdrop-filter: blur(22px);
+  animation: upload-notification-pop .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+.upload-notification-card.success {
+  border-bottom: 3px solid #16b968;
+}
+
+.upload-notification-card.error {
+  border-bottom: 3px solid #ef4444;
+}
+
+.upload-notification-close {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.upload-notification-close:hover,
+.upload-notification-close:focus-visible {
+  outline: none;
+  background: rgb(100 116 139 / 10%);
+}
+
+.upload-notification-icon svg {
+  width: 78px;
+  height: 78px;
+  overflow: visible;
+  animation: upload-notification-icon-pop .5s ease-out;
+}
+
+.upload-notification-icon circle {
+  fill: #16b968;
+}
+
+.upload-notification-card.error .upload-notification-icon circle {
+  fill: #ef4444;
+}
+
+.upload-notification-icon path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+  animation: upload-notification-draw .6s .2s ease forwards;
+}
+
+.upload-notification-card h2 {
+  margin: 15px 0 8px;
+  color: #172033;
+  font-size: clamp(18px, 4vw, 22px);
+  line-height: 1.3;
+}
+
+.upload-notification-file {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.upload-notification-message {
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.upload-notification-timeout {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #16b968;
+  transform-origin: left;
+  animation: upload-notification-timeout 4s linear forwards;
+}
+
+.upload-notification-card.error .upload-notification-timeout {
+  background: #ef4444;
+}
+
+@keyframes upload-notification-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes upload-notification-pop {
+  from { opacity: 0; transform: translateY(20px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes upload-notification-icon-pop {
+  0% { transform: scale(.3); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes upload-notification-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes upload-notification-timeout {
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-notification-overlay,
+  .upload-notification-card,
+  .upload-notification-icon svg,
+  .upload-notification-icon path,
+  .upload-notification-timeout {
+    animation-duration: .01ms;
+    animation-delay: 0ms;
+  }
+}
