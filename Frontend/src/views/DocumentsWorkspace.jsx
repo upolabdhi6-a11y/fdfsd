@@ -4,7 +4,6 @@ import { Download, MoreVertical, Pencil, Search, Trash2, Upload, X } from "lucid
 import FileTypeIcon from "../components/dashboard/FileTypeIcon.jsx";
 import UploadNotification from "../components/dashboard/UploadNotification.jsx";
 import {
-  deleteAllDocuments,
   deleteDocument,
   getDocumentDetails,
   getRawDocument,
@@ -604,27 +603,6 @@ export default function DocumentsWorkspace({ onAskDocument, initialDocumentId = 
     }
   };
 
-  const removeAllDocuments = async () => {
-    if (!window.confirm("Delete all documents from your workspace?")) return;
-    setDeleting(true);
-    setActionError("");
-    try {
-      await deleteAllDocuments();
-      setPendingUpload([]);
-      setSelectedId(null);
-      setMenuId(null);
-      try { await mutate(); } catch { /* The delete succeeded; SWR will retry the list request. */ }
-      setDetailsRevision((revision) => revision + 1);
-      setDocumentDetailsById({});
-      writeDocumentDetailsCache({});
-      writeDocumentFingerprints({});
-    } catch (requestError) {
-      setActionError(requestError.message || "Unable to delete all documents.");
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   const selectDocument = (documentId) => {
     setSelectedId(documentId);
     hasAutoSelected.current = true;
@@ -702,11 +680,6 @@ export default function DocumentsWorkspace({ onAskDocument, initialDocumentId = 
               <h2>All documents</h2>
               <span>{visibleDocuments.length} {visibleDocuments.length === 1 ? "document" : "documents"}</span>
             </div>
-            {!!allDocuments.length && (
-              <button type="button" className="workspace-danger-button workspace-delete-all" disabled={deleting || uploading} onClick={removeAllDocuments}>
-                <Trash2 size={14} /> Delete all
-              </button>
-            )}
           </div>
           <div className="workspace-library-list">
             {visibleDocuments.map((item) => {
@@ -720,7 +693,7 @@ export default function DocumentsWorkspace({ onAskDocument, initialDocumentId = 
                       <small>{item.type} · {item.size} · {item.uploaded || "Recently uploaded"}</small>
                       <span className="workspace-library-state">
                         <em className={isProcessing ? "processing" : ""}>{item.status}</em>
-                        <small>{item.status === "Preview only" ? "Not indexed" : `${item.chunks} chunks`}</small>
+                        <small>{item.status === "Preview only" ? "Not indexed" : `${item.pages} pages · ${item.chunks} chunks`}</small>
                       </span>
                     </span>
                   </button>
@@ -741,10 +714,8 @@ export default function DocumentsWorkspace({ onAskDocument, initialDocumentId = 
                     </form>
                   ) : null}
                   <p className="workspace-library-summary">{loadingDetailIds.has(String(item.id)) ? "Loading document details…" : (item.summary || "No summary is available for this document yet.")}</p>
-                  <button type="button" className="workspace-library-view-more" onClick={() => selectDocument(item.id)}>View more <span aria-hidden="true">→</span></button>
                   <div className="workspace-library-actions">
                     <button type="button" className="workspace-outline-button" disabled={item.status !== "Ready"} onClick={() => onAskDocument(item)}>Ask about this</button>
-                    <button type="button" className="workspace-dark-button" onClick={() => selectDocument(item.id)}>View details</button>
                     <div className="workspace-library-more">
                       <button type="button" aria-label={`Actions for ${item.name}`} onClick={() => setMenuId(menuId === item.id ? null : item.id)}>
                         <MoreVertical size={17} />

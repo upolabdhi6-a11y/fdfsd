@@ -32,6 +32,32 @@ const statusLabel = (status) => ({
   failed: "Failed",
 }[String(status || "").toLowerCase()] || status || "Unknown");
 
+const getActivityDateGroup = (value) => {
+  if (!value) return "Earlier";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Earlier";
+
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dayOffset = Math.round((dateStart.getTime() - todayStart.getTime()) / 86_400_000);
+
+  if (dayOffset === 0) return "Today";
+  if (dayOffset === 1) return "Tomorrow";
+  if (dayOffset === -1) return "Yesterday";
+  return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "short" }).format(date);
+};
+
+const groupByActivityDate = (items, getDate) => {
+  const groups = new Map();
+  items.forEach((item) => {
+    const label = getActivityDateGroup(getDate(item));
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(item);
+  });
+  return [...groups.entries()];
+};
+
 const greeting = () => {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
@@ -78,8 +104,11 @@ export default function DashboardBody({ onNavigate, userName = "there", onSignOu
     .sort((a, b) => (new Date(b.created_at || 0).getTime() || 0) - (new Date(a.created_at || 0).getTime() || 0))
     .slice(0, 4);
   const recentChats = [...chats]
-    .sort((a, b) => (new Date(b.updated_at || 0).getTime() || 0) - (new Date(a.updated_at || 0).getTime() || 0))
+    .sort((a, b) => (new Date(b.updated_at || b.created_at || 0).getTime() || 0) - (new Date(a.updated_at || a.created_at || 0).getTime() || 0))
     .slice(0, 5);
+  const recentDocumentGroups = groupByActivityDate(recentDocuments, (document) => document.created_at);
+  const recentChatGroups = groupByActivityDate(recentChats, (chat) => chat.updated_at || chat.created_at);
+
 
   return (
     <main className="dashboard-main">
@@ -98,7 +127,7 @@ export default function DashboardBody({ onNavigate, userName = "there", onSignOu
       <section className="dashboard-stats" aria-label="Workspace statistics">
         <article>
           <div className="dashboard-stat-top"><span>Total documents</span><FileText size={18} /></div>
-          <strong>{documentTotal}</strong>
+          <strong>{documentTotal}<small> / 15</small></strong>
           <p>Documents in your library</p>
         </article>
         <article>
@@ -123,17 +152,22 @@ export default function DashboardBody({ onNavigate, userName = "there", onSignOu
           </div>
           <div>
             {loading && <p className="dashboard-empty-state">Loading workspace activity...</p>}
-            {!loading && recentChats.map((chat) => (
-              <button
-                className="dashboard-conversation-row"
-                type="button"
-                key={chat.chat_id || chat.id}
-                onClick={() => onNavigate("Ask উপলব্ধি", chat.chat_id || chat.id)}
-              >
-                <span className="dashboard-row-icon"><MessageSquareText size={17} /></span>
-                <span><strong>{chat.title || "Untitled conversation"}</strong><small>Updated {formatDate(chat.updated_at)}</small></span>
-                <ArrowRight size={16} />
-              </button>
+            {!loading && recentChatGroups.map(([dateLabel, groupedChats]) => (
+              <section className="dashboard-activity-group" key={dateLabel}>
+                <h3 className="dashboard-activity-date">{dateLabel}</h3>
+                {groupedChats.map((chat) => (
+                  <button
+                    className="dashboard-conversation-row"
+                    type="button"
+                    key={chat.chat_id || chat.id}
+                    onClick={() => onNavigate("Ask উপলব্ধি", chat.chat_id || chat.id)}
+                  >
+                    <span className="dashboard-row-icon"><MessageSquareText size={17} /></span>
+                    <span><strong>{chat.title || "Untitled conversation"}</strong><small>Updated {formatDate(chat.updated_at || chat.created_at)}</small></span>
+                    <ArrowRight size={16} />
+                  </button>
+                ))}
+              </section>
             ))}
             {!loading && !recentChats.length && !error && <p className="dashboard-empty-state">No conversations yet.</p>}
           </div>
@@ -145,17 +179,22 @@ export default function DashboardBody({ onNavigate, userName = "there", onSignOu
             <button type="button" onClick={() => onNavigate("Documents")}>View all <ArrowRight size={13} /></button>
           </div>
           <div>
-            {recentDocuments.map((document) => (
-              <button
-                className="dashboard-document-row"
-                type="button"
-                key={document.id || document.document_id || document._id}
-                onClick={() => onNavigate("Documents", document.id || document.document_id || document._id)}
-              >
-                <span className="dashboard-file-icon"><FileText size={18} /></span>
-                <span><strong>{document.title || document.filename}</strong><small>{document.filename} · {formatDate(document.created_at)}</small></span>
-                <em className={["processing", "uploaded"].includes(String(document.status).toLowerCase()) ? "processing" : ""}>{statusLabel(document.status)}</em>
-              </button>
+            {recentDocumentGroups.map(([dateLabel, groupedDocuments]) => (
+              <section className="dashboard-activity-group" key={dateLabel}>
+                <h3 className="dashboard-activity-date">{dateLabel}</h3>
+                {groupedDocuments.map((document) => (
+                  <button
+                    className="dashboard-document-row"
+                    type="button"
+                    key={document.id || document.document_id || document._id}
+                    onClick={() => onNavigate("Documents", document.id || document.document_id || document._id)}
+                  >
+                    <span className="dashboard-file-icon"><FileText size={18} /></span>
+                    <span><strong>{document.title || document.filename}</strong><small>{document.filename} · {formatDate(document.created_at)}</small></span>
+                    <em className={["processing", "uploaded"].includes(String(document.status).toLowerCase()) ? "processing" : ""}>{statusLabel(document.status)}</em>
+                  </button>
+                ))}
+              </section>
             ))}
             {!loading && !recentDocuments.length && !error && <p className="dashboard-empty-state">No documents yet.</p>}
           </div>

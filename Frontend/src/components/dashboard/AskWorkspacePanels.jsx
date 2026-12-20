@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUp,
-  ArrowUpRight,
   Check,
   Copy,
   FileText,
@@ -406,81 +405,36 @@ export function ConversationPanel({
   );
 }
 
-const getRelevance = (citation) => {
-  const rawValue = citation.relevance ?? citation.score ?? citation.similarity;
-  if (rawValue === undefined || rawValue === null || rawValue === "") return null;
-  const numericValue = typeof rawValue === "string" ? Number.parseFloat(rawValue) : Number(rawValue);
-  if (!Number.isFinite(numericValue)) return null;
-  return `${Math.round(numericValue <= 1 ? numericValue * 100 : numericValue)}%`;
-};
-
-export function SourcesPanel({ citations, documents, contextDocuments = [], activeSourceIndex, onSelectSource, onRemoveDocument, onClose }) {
+export function SourcesPanel({ citations, documents, onClose }) {
   return (
     <aside className="workspace-panel workspace-sources-panel" aria-label="Sources for the current answer">
       <div className="workspace-sources-heading">
         <div>
           <h2>Sources</h2>
-          <span>{contextDocuments.length} {contextDocuments.length === 1 ? "document" : "documents"} · {citations.length} {citations.length === 1 ? "citation" : "citations"}</span>
+          <span>{citations.length} {citations.length === 1 ? "source" : "sources"}</span>
         </div>
         <button type="button" aria-label="Close sources panel" onClick={onClose}><X size={18} /></button>
       </div>
-      {!!contextDocuments.length && (
-        <div className="workspace-context-source-list" aria-label="Selected source documents">
-          {contextDocuments.map((document, index) => {
-            const filename = document.filename || document.name || document.title || `Document ${index + 1}`;
-            const title = document.title || document.name || filename;
-            const extension = filename.includes(".") ? filename.split(".").pop().toUpperCase() : "DOC";
-            return (
-              <article className="workspace-context-source-card" key={String(document.id ?? document.document_id ?? document._id ?? index)}>
-                <span className={`workspace-source-file-icon ${extension.toLowerCase()}`}><FileText size={18} /></span>
-                <div>
-                  <strong>{title}</strong>
-                  <small>{extension} · Selected document</small>
-                </div>
-                <button
-                  type="button"
-                  className="workspace-context-source-remove"
-                  aria-label={`Remove ${title} from chat context`}
-                  onClick={() => onRemoveDocument(document.id ?? document.document_id ?? document._id)}
-                >
-                  <X size={14} />
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      )}
       {citations.length ? (
         <div className="workspace-source-list">
           {citations.map((citation, index) => {
             const document = documents.find((item) => String(item.id ?? item.document_id ?? item._id) === String(citation.document_id ?? citation.documentId));
             const filename = document?.filename || citation.filename || document?.title || `Document ${index + 1}`;
-            const name = document?.title || filename;
-            const extension = filename.includes(".") ? filename.split(".").pop().toUpperCase() : "DOC";
             const page = citation.page ?? citation.page_number;
-            const chunk = citation.chunk_id ? `Chunk ${citation.chunk_id}` : `Citation ${index + 1}`;
-            const relevance = getRelevance(citation);
-            const metadata = [chunk, relevance ? `Relevance ${relevance}` : null].filter(Boolean).join(" · ");
 
             return (
-              <article className={`workspace-source-card ${activeSourceIndex === index ? "active" : ""}`} key={citation.chunk_id || `${citation.document_id}-${index}`}>
+              <article className="workspace-source-card" key={citation.chunk_id || `${citation.document_id}-${index}`}>
                 <div className="workspace-source-card-heading">
-                  <span className={`workspace-source-file-icon ${extension.toLowerCase()}`}><FileText size={19} /></span>
                   <div>
-                    <strong>{name}</strong>
-                    <small>{metadata}</small>
+                    <span className="workspace-source-field-label">File name</span>
+                    <strong>{filename}</strong>
                   </div>
-                  <span className="workspace-source-page">{page ? `Page ${page}` : ""}</span>
+                  <span className="workspace-source-page">{page ? `Page ${page}` : "Page unavailable"}</span>
                 </div>
-                <p>{citation.text || "The source passage was returned without an excerpt."}</p>
-                <button
-                  type="button"
-                  className="workspace-source-open"
-                  aria-pressed={activeSourceIndex === index}
-                  onClick={() => onSelectSource(index)}
-                >
-                  Select source <ArrowUpRight size={12} />
-                </button>
+                <div className="workspace-source-chunk">
+                  <span className="workspace-source-field-label">Chunk text</span>
+                  <p>{citation.text || "The source passage was returned without an excerpt."}</p>
+                </div>
               </article>
             );
           })}
