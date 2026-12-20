@@ -541,12 +541,6 @@ export default function AskWorkspace({ initialDocumentId = null, initialChatId =
             <SourcesPanel
               citations={displayedCitations}
               documents={documents}
-              contextDocuments={selectedContextDocuments}
-              activeSourceIndex={activeSourceIndex}
-              onSelectSource={setActiveSourceIndex}
-              onRemoveDocument={(documentId) => setContext((current) =>
-                current.filter((id) => String(id) !== String(documentId))
-              )}
               onClose={() => setSourcesOpen(false)}
             />
           )}

@@ -206,8 +206,10 @@
 .dashboard-panel { overflow: hidden; }
 .dashboard-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 17px 19px 14px; }
 .dashboard-panel-heading h2 { margin: 0; color: var(--dashboard-forest); font-size: 16px; letter-spacing: -.025em; }
-.dashboard-panel-heading p { margin: 5px 0 0; color: var(--dashboard-muted); font-size: 10px; }
+.dashboard-panel-heading p { margin: 5px 0 0; color: var(--dashboard-muted); font-size: 12px; }
 .dashboard-panel-heading button { display: flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: #24815a; font-size: 11px; font-weight: 700; }
+.dashboard-activity-group + .dashboard-activity-group { border-top: 1px solid #ecece5; }
+.dashboard-activity-date { margin: 0; padding: 11px 19px 7px; color: #637568; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 
 .dashboard-conversation-row,
 .dashboard-document-row {
@@ -242,9 +244,9 @@
 .dashboard-document-row strong,
 .dashboard-document-row small { display: block; }
 .dashboard-conversation-row strong,
-.dashboard-document-row strong { overflow: hidden; color: #23352b; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-document-row strong { overflow: hidden; color: #23352b; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-conversation-row small,
-.dashboard-document-row small { margin-top: 5px; color: #87948a; font-size: 10px; }
+.dashboard-document-row small { margin-top: 5px; color: #718077; font-size: 12px; }
 .dashboard-conversation-row > svg { margin-left: auto; color: #9aaa9c; }
 .dashboard-document-row { min-height: 63px; }
 .dashboard-file-icon { display: grid; width: 31px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: #fff0ed; color: #c45249; }
@@ -1109,7 +1111,10 @@
 .workspace-source-list { min-height: 0; flex: 1; overflow-y: auto; padding: 13px; }
 .workspace-source-card { margin-bottom: 10px; padding: 13px; border: 1px solid #e4e9e1; border-radius: 12px; background: #fffefa; transition: border-color .15s ease, background .15s ease; }
 .workspace-source-card.active { border-color: #a8ddbb; background: #f3faf4; box-shadow: inset 0 0 0 1px #d8f0df; }
-.workspace-source-card-heading { display: flex; align-items: flex-start; gap: 9px; }
+.workspace-source-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.workspace-source-field-label { display: block; margin-bottom: 5px; color: #718077; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.workspace-source-chunk { margin-top: 12px; }
+.workspace-source-chunk p { margin: 0; color: var(--dashboard-forest); font-size: 13px; line-height: 1.6; }
 .workspace-source-file-icon { width: 35px; height: 36px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 9px; background: #fff0ed; color: #c45249; }
 .workspace-source-file-icon.doc,
 .workspace-source-file-icon.docx { background: #eaf1ff; color: #2867b2; }
@@ -1184,8 +1189,6 @@
 .workspace-library-state em.processing { background: #fff3db; color: #8b641d; }
 .workspace-library-state small { color: #829086; font-size: 11px; }
 .workspace-library-summary { display: -webkit-box; min-height: 44px; overflow: hidden; margin: auto 0 8px; color: #718077; font-size: 12px; line-height: 1.5; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.workspace-library-view-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin: 0 0 10px; padding: 0; border: 0; background: transparent; color: #287a54; font-size: 12px; font-weight: 700; cursor: pointer; }
-.workspace-library-view-more:hover { color: #174b35; }
 .workspace-library-actions { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: auto; }
 .workspace-library-actions > button { min-width: 0; min-height: 38px; flex: 1; padding: 0 6px; font-size: 11px; }
 .workspace-library-more { position: absolute; top: 8px; right: 8px; flex: 0 0 auto; }
