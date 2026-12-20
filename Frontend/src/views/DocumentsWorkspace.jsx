@@ -684,15 +684,17 @@ export default function DocumentsWorkspace({ onAskDocument, initialDocumentId = 
           <div className="workspace-library-list">
             {visibleDocuments.map((item) => {
               const isProcessing = isActiveProcessing(item);
+              const statusClass = isProcessing ? "processing" : item.status === "Failed" ? "failed" : "";
+              const statusText = item.status === "Ready" ? "Ready to query" : item.status;
               return (
                 <article key={item.id} className={`workspace-library-row ${String(selected?.id) === String(item.id) ? "selected" : ""}`}>
                   <button type="button" className="workspace-library-main" onClick={() => selectDocument(item.id)}>
                     <span className={`workspace-file-icon ${item.type.toLowerCase()}`}><FileTypeIcon type={item.type} /></span>
                     <span className="workspace-library-copy">
                       <strong>{item.name}</strong>
-                      <small>{item.type} · {item.size} · {item.uploaded || "Recently uploaded"}</small>
+                      <small>File format: {item.type} · {item.size} · {item.uploaded || "Recently uploaded"}</small>
                       <span className="workspace-library-state">
-                        <em className={isProcessing ? "processing" : ""}>{item.status}</em>
+                        <em className={statusClass}>{statusText}</em>
                         <small>{item.status === "Preview only" ? "Not indexed" : `${item.pages} pages · ${item.chunks} chunks`}</small>
                       </span>
                     </span>
@@ -713,7 +715,16 @@ export default function DocumentsWorkspace({ onAskDocument, initialDocumentId = 
                       </div>
                     </form>
                   ) : null}
-                  <p className="workspace-library-summary">{loadingDetailIds.has(String(item.id)) ? "Loading document details…" : (item.summary || "No summary is available for this document yet.")}</p>
+                  <div className="workspace-library-summary-block">
+                    <h3>Summary</h3>
+                    <p className="workspace-library-summary">{loadingDetailIds.has(String(item.id)) ? "Loading document details…" : (item.summary || "No summary is available for this document yet.")}</p>
+                  </div>
+                  <div className="workspace-library-keywords" aria-label={`Keywords for ${item.name}`}>
+                    <h3>Keywords</h3>
+                    <div>
+                      {item.keywords.length ? item.keywords.map((keyword) => <span key={keyword}>{keyword}</span>) : <small>No keywords available yet.</small>}
+                    </div>
+                  </div>
                   <div className="workspace-library-actions">
                     <button type="button" className="workspace-outline-button" disabled={item.status !== "Ready"} onClick={() => onAskDocument(item)}>Ask about this</button>
                     <div className="workspace-library-more">
